@@ -4,7 +4,7 @@ Modellstudie mit pandapower im 20-kV-Netz MV Oberrhein · Engin Yiğit · 13.12.
 
 ## Auf einen Blick
 
-**Bleibt der Überstromschutz mit einem 5-MVA-PV-Park selektiv?** Im Modell ja. Die bisherige Einstellung reicht aus. Im Basisnetz bleiben nach dem Öffnen von Q322 noch **280 ms** bis zum möglichen Reservebefehl von Q265. Gefordert sind 200 ms.
+**Bleibt der Überstromschutz mit einem 5-MVA-PV-Park selektiv?** Im Modell ja. Die bisherige Einstellung reicht aus. Im Basisnetz bleiben nach dem Öffnen von Q322 noch **280 ms** bis zum möglichen Reservebefehl von Q265. Für diese Modellstudie wurde ein Mindestabstand von 200 ms angesetzt.
 
 ![Zeitabstand bei einem Erdschluss an Knoten 32, ohne Park 289 ms, mit Park 280 ms und nach Anpassung 325 ms](results/figures/staffelung.png)
 
