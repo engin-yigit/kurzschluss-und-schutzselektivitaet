@@ -2,14 +2,12 @@
 
 import pytest
 
-from presentation import overview
 from study_data import ROOT, Study, de
 from verify_delivery import check_links, public_text
 
 
-def test_overview_matches_results():
+def test_rounded_base_case_gap_differs_from_study_minimum():
     study = Study()
-    assert overview(study) == (ROOT / "README.md").read_text(encoding="utf-8")
     assert de(1000 * study.gaps.loc["B", "gap_s"]) != de(study.worst.existing)
 
 

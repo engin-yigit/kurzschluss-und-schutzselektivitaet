@@ -1,6 +1,6 @@
 # Eingangsdaten und Modellgrenzen
 
-**Stand 13.12.2026** · Engin Yiğit
+**Stand: 13. Dezember 2026** | Engin Yiğit
 
 Die Parameter stehen in [study.toml](../config/study.toml). Es liegen keine Messwerte, Schutzprüfprotokolle oder Einstelldaten eines Netzbetreibers vor. Alle Grenzen in diesem Dokument sind Kriterien der Modellstudie.
 
@@ -14,7 +14,7 @@ Grundlage ist [MV Oberrhein in pandapower 3.3.0](https://pandapower.readthedocs.
 | Erster und entferntester 20-kV-Knoten | 80 und 190 | 86 und 223 |
 | Ortsnetztransformator / 0,4-kV-Knoten | 10 / 14 | 48 / 262 |
 
-Das Modell übernimmt die geschlossenen Leitungswege ab Knoten 39. Offene Verbindungen einschließlich ihrer Stichleitungen und Kapazitäten entfallen. Der vorgelagerte 110/20-kV-Transformator ist im Netzäquivalent enthalten. Im Hauptlauf hält der Lastfluss dessen 20-kV-Knoten bei 1,02 pu. Diese Annahme lässt Spielraum für den Spannungsfall bei hoher Last. Die Kurzschlussleistung wirkt nur im Fehlermodell.
+Das Modell übernimmt die geschlossenen Leitungswege ab Knoten 39. Offene Verbindungen einschließlich ihrer Stichleitungen und Kapazitäten entfallen. Der vorgelagerte 110/20-kV-Transformator ist im Netzäquivalent enthalten. In der Hauptstudie hält der Lastfluss die Spannung an Knoten 39 bei 1,02 pu, damit bei hoher Last Spielraum für den Spannungsfall bleibt. Die Kurzschlussleistung wirkt nur im Fehlermodell.
 
 Von 57 Ortsnetztransformatoren bleiben zwei mit je 0,63 MVA erhalten. Die übrigen 55 Lasten liegen mit unverändertem P und Q am jeweiligen Mittelspannungsknoten. Das Feld `original_bus` erhält die Zuordnung. Verluste und Spannungsfälle der entfallenen Transformatoren werden vernachlässigt. Die 60 vorhandenen Erzeuger werden vollständig entfernt. An Knoten 34 liegt ein einziger Ersatzpark. Auf Leitung 60 erhält der Lasttrennschalter 96 einen zusätzlichen, in Reihe liegenden Leistungsschalter 322 als Modellannahme. Die Zuordnung zum Leitungsende erfolgt über den Schalterknoten. Leitung 162 ist zum Einspeiseknoten hin orientiert.
 
@@ -22,8 +22,8 @@ Von 57 Ortsnetztransformatoren bleiben zwei mit je 0,63 MVA erhalten. Die übrig
 
 - Die Lastfaktoren 0,1 und 0,6 folgen den zwei Lastzuständen des Referenznetzes. Die Einspeisung wird unabhängig davon variiert. Der Park speist im Lastfluss mit cos φ = 1 bei Nennleistung ein. Für diesen Betriebspunkt stimmen die Zahlenwerte in MW und MVA überein.
 - Das symmetrische Lastflussmodell prüft 0,95 bis 1,05 pu in der Mittelspannung, 0,90 bis 1,10 pu in der Niederspannung und höchstens 100 % Auslastung laut Referenzdaten. Das engere Mittelspannungsband lässt Spielraum für nachgelagerte Spannungsfälle. Diese Filter ersetzen keine Anschlussprüfung.
-- Der Bereich 0 bis 7,5 MVA umfasst den Basisfall 5 MVA sowie halbe und anderthalbfache Leistung. Der Suchlauf verfeinert jedes Intervall von 0,25 MVA auf 0,05 MVA und erfasst alle beobachteten Zustandswechsel. Eine Überschreitung der Betriebsgrenzen wird getrennt von einem Selektivitätsverlust ausgewiesen. Die Aussage gilt nur für die geprüften Punkte.
-- Nach einer Vorprüfung wurde für den [Zusatzlauf](../METHODIK.md#zusatzlauf-bis-16-mva) ein separater Bereich bis 16 MVA gewählt, um die erwarteten Betriebsgrenzen bei beiden Spannungsannahmen zu erfassen. Die Schrittweite beträgt 0,25 MVA. 1,00 pu an Knoten 39 dient als Vergleich zum angenommenen Sollwert von 1,02 pu. Beide gelten nur im Lastfluss. Eine Blindleistungsregelung ist nicht modelliert.
+- Der Bereich 0 bis 7,5 MVA umfasst den Basisfall 5 MVA sowie halbe und anderthalbfache Leistung. Die Hauptstudie unterteilt jedes Intervall von 0,25 MVA in Schritte von 0,05 MVA und erfasst alle beobachteten Zustandswechsel. Eine Überschreitung der Betriebsgrenzen wird getrennt von einem Selektivitätsverlust ausgewiesen. Die Aussage gilt nur für die geprüften Punkte.
+- Die [Zusatzstudie](../METHODIK.md#zusatzstudie-bis-16-mva) untersucht, welche Betriebsgrenze oberhalb von 7,5 MVA zuerst überschritten wird, wenn die Spannung an Knoten 39 bei 1,00 oder 1,02 pu liegt. Dazu steigt die Parkleistung in Schritten von 0,25 MVA bis auf 16 MVA. Die beiden Sollwerte gelten nur im Lastfluss. Eine Blindleistungsregelung ist nicht modelliert.
 - Die 25 % Lastreserve und die Phasenanregung werden getrennt geprüft. Bei Q265 entsprechen sie 280 und 350 A, bei Q270 240 und 300 A und bei Q322 160 und 200 A. Die ungerichtete Anregung an Q265 wird bei konstanter Rückspeisung mit anfangs leerem Zeitgeber ausgewertet.
 
 ## Ergänzte Kurzschlussdaten
@@ -60,4 +60,4 @@ Der [ABB REF601, Abschnitt 4.7](https://library.e.abb.com/public/b22ec718635f225
 
 ## Reproduktion der Eingangsprüfung
 
-Unter CPython 3.13.9 in einer isolierten Umgebung mit den Paketen aus `requirements-dev.txt` im Projektverzeichnis `python -m pytest -q -s` ausführen. Der Lastflusstest durchläuft 62 Betriebspunkte und kontrolliert die Wirkleistungsbilanz mit 10⁻⁶ MW absoluter Toleranz. Die Winkelinitialisierung berücksichtigt die Schaltgruppe der Transformatoren. Die vollständige [Reproduktion](../METHODIK.md) prüft die Betriebsgrenzen an 302 Punkten des verfeinerten Rasters und an 260 Punkten des Zusatzlaufs.
+Getestet unter Linux mit Python 3.13 und den Paketen aus `requirements-dev.txt`. Im Projektverzeichnis startet `python -m pytest -q -s` die Prüfung. Der Lastflusstest durchläuft 62 Betriebspunkte und kontrolliert die Wirkleistungsbilanz mit 10⁻⁶ MW absoluter Toleranz. Die Winkelinitialisierung berücksichtigt die Schaltgruppe der Transformatoren. Die vollständige [Reproduktion](../METHODIK.md) prüft die Betriebsgrenzen an 302 Punkten der Hauptstudie und 260 Punkten der Zusatzstudie.

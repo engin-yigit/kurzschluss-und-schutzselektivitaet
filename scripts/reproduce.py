@@ -1,4 +1,4 @@
-"""Recalculate the tables, figures, reports and repository overview."""
+"""Recalculate the tables, figures and reports."""
 
 from pathlib import Path
 import sys

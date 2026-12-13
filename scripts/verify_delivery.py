@@ -8,7 +8,6 @@ from urllib.parse import unquote, urlsplit
 from PIL import Image
 
 from figures import DRAWINGS
-from presentation import overview
 from study_data import AUTHOR, DATE, LONG, OUT, ROOT, SHORT, Study, de, require
 
 
@@ -42,10 +41,12 @@ def check_links(path, body):
             f"Broken local link in {path.name}: {target}",
         )
         if url.fragment:
-            headings = re.findall(r"^#+ (.+)$", dest.read_text(encoding="utf-8"), re.M)
+            document = dest.read_text(encoding="utf-8")
+            headings = re.findall(r"^#+ (.+)$", document, re.M)
+            targets = {s.removesuffix("?").lower().replace(" ", "-") for s in headings}
             require(
-                url.fragment in {s.lower().replace(" ", "-") for s in headings},
-                f"Missing heading: {target}",
+                url.fragment in targets,
+                f"Missing link target: {target}",
             )
         count += 1
     return count
@@ -89,16 +90,16 @@ def check_report(name, d):
             [
                 de(d.end_gap) + " ms",
                 "maßgebenden Varianten",
-                "248,56 ms",
-                *(de(value, 3) for value in d.worst),
+                "249 ms",
+                f"{de(d.worst.existing)} und {de(d.worst.adapted)} ms",
                 de(d.z.ikss_ka.min(), 3),
                 de(d.z.ikss_ka.max(), 3),
                 de(d.z.initial_fault_ka.max(), 3),
-                de(d.lv_z.at[0.7], 3),
-                de(d.lv_z.at[1.3], 3),
+                de(d.lv_z.at[0.7], 1),
+                de(d.lv_z.at[1.3], 1),
             ],
             [
-                de(d.initial_current, 2),
+                de(d.initial_current, 1) + " A",
                 "bei 1,02 pu ohne PV",
                 *(d.interval(r.source_pu, r.criterion) for r in light.itertuples()),
             ],
@@ -110,21 +111,29 @@ def check_report(name, d):
                 "11,25 MVA",
                 "12,25 MVA",
                 "0,592 s",
-                "5,519 s",
+                "5,52 s",
+                "Die Öffnung folgt jeweils 80 ms später.",
                 *(
-                    de(x, 3)
+                    f"{de(r.source_pu, 2)} {de(r.pv_mva, 2)} {de(r.i_265_a)} "
+                    f"{de(r.trip_265_s, 0 if r.trip_265_s >= 100 else 1)}"
                     for rows in pickups
-                    for x in rows[["i_265_a", "trip_265_s", "clear_265_s"]]
-                    .to_numpy()
-                    .flat
+                    for r in rows.itertuples()
                 ),
             ],
             [
                 "0,50 s",
                 de(d.duty_max("cb_270", "ac").maximum, 3),
+                de(d.duty_max("cb_270", "peak").maximum, 1),
+                de(d.duty_max("bus_39", "peak").maximum, 1),
+                de(d.duty_max("bus_39", "energy").maximum, 2),
                 de(d.duty_max("cable_60", "energy").maximum, 3),
+                de(d.duty_max("bus_39", "energy").limit),
+                de(d.duty_max("cable_60", "energy").limit, 1),
             ],
-            [de(v, 6) for v in d.hand.hand_ka],
+            [
+                "Abweichung unter 0,01 %",
+                *(f"{de(r.z_ohm, 3)} {de(r.hand_ka, 3)}" for r in d.hand.itertuples()),
+            ],
         ]
     )
     require(len(pages) == len(anchors), f"Unexpected page count: {name}")
@@ -138,9 +147,6 @@ def check_report(name, d):
 
 def main():
     d = Study()
-    require(
-        (ROOT / "README.md").read_text(encoding="utf-8") == overview(d), "Stale README"
-    )
     count = 0
     for filename in [
         "README.md",
@@ -166,7 +172,7 @@ def main():
     for name in (SHORT, LONG):
         check_report(name, d)
     print(
-        f"OK: {count} local links, {len(DRAWINGS)} figures, 2 reports, README and result checks"
+        f"OK: {count} local links, {len(DRAWINGS)} figures, 2 reports, document and result checks"
     )
 
 
