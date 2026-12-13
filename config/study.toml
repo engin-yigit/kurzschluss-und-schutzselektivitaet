@@ -1,0 +1,127 @@
+# Inputs and provenance: data/QUELLEN.md
+[source]
+version = "3.3.0"
+file = "mv_oberrhein_substations.json"
+sha256 = "cde4590d8fa3bd84c1e731f9e499a8b2149a6e9df7a56c193dc88a61c8aca75f"
+
+[network]
+source_bus = 39
+transformers = [10, 48]
+feeder_breakers = [265, 270]
+section_line = 60
+section_bus = 34
+section_breaker = 322
+
+[grid]
+vm_pu = 1.02
+min_mva = 120.0
+max_mva = 180.0
+rx = 0.1
+x0x = 1.0
+r0x0 = 3.0
+strength_factors = [0.8, 1.0, 1.2]
+
+[pv]
+bus = 34
+base_mva = 5.0
+cases_mva = [0.0, 2.5, 5.0, 7.5]
+scan_step_mva = 0.25
+refine_step_mva = 0.05
+reference_a = 158.8
+initial_a = 175.0
+sustained_a = 158.8
+initial_max_ms = 50.0
+peak_a = 300.0
+
+# Separate post-audit sweep. The source voltage applies to load flow only.
+[sensitivity]
+max_mva = 16.0
+step_mva = 0.25
+source_voltages_pu = [1.00, 1.02]
+
+[operation]
+load_factors = [0.1, 0.6]
+mv_limits_pu = [0.95, 1.05]
+lv_limits_pu = [0.90, 1.10]
+loading_limit_percent = 100.0
+
+# Series impedances are varied separately, with fixed capacitance.
+[zero]
+factors = [0.7, 1.0, 1.3]
+
+[line.cs]
+r0_r1 = 4.0
+x0_x1 = 2.0
+c0_c1 = 1.0
+endtemp_degree = 250.0
+
+[line.ol]
+r0_r1 = 2.5
+x0_x1 = 3.0
+c0_c1 = 0.6
+endtemp_degree = 150.0
+
+[transformer]
+z0_z1 = 1.0
+mag0_percent = 100.0
+mag0_rx = 0.0
+si0_hv_partial = 0.5
+
+[fault]
+hand_bus = 190
+lv_tolerance_percent = 10
+thermal_reference_s = 1.0
+comparison_limit_percent = 1.0
+balance_limit_ka = 1e-8
+voltage_factors_max = [1.10, 1.10] # MV, LV
+voltage_factors_min = [1.00, 0.95]
+resistance_alpha_per_k = 0.004
+
+# Engineering study criteria, fixed before the protection sweep.
+[protection]
+curve_k = 0.14
+curve_alpha = 0.02
+curve_limit = 20.0
+breaker_s = 0.08
+reserve_s = 0.20
+primary_limit_s = 1.50
+backup_limit_s = 2.00
+load_margin = 1.25
+
+# Phase and residual-current settings are in primary amperes.
+[protection.relays.265]
+phase_a = 350
+earth_a = 100
+tms = 0.22
+
+[protection.relays.270]
+phase_a = 300
+earth_a = 100
+tms = 0.12
+
+[protection.relays.322]
+phase_a = 200
+earth_a = 80
+tms = 0.07
+adapted_tms = 0.05
+
+[equipment.breaker]
+rated_kv = 24
+breaking_ka = 16
+making_ka = 40
+short_time_ka = 16
+duration_s = 3
+
+[equipment.busbar]
+rated_kv = 24
+peak_ka = 80
+short_time_ka = 31.5
+duration_s = 3
+assumed_clear_s = 0.5
+
+[equipment.cable]
+line = 60
+type = "NA2XS2Y 1x185 RM/25 12/20 kV"
+short_time_ka = 17.39
+duration_s = 1
+max_duration_s = 5
